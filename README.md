@@ -30,7 +30,7 @@ Tabela completa (6 tamanhos, de 25 a 400 kWh) e figuras: `docs/resultados/`.
 
 ## Abrir a ferramenta em qualquer computador
 
-A ferramenta é um **programa de janela própria, 100% local** (`app_desktop.py`, em PySide6): não usa navegador, servidor nem internet.
+A ferramenta é um **programa de janela própria, 100% local** (`app_desktop.py`, em PySide6): não usa navegador, servidor nem internet (só o botão **Procurar atualização** consulta a última versão no GitHub e, se houver uma nova, abre o download do instalador).
 Escolha o tamanho da bateria, a estratégia (regra simples ou Q-learning) e, se quiser, a TMA, o reajuste e o preço da bateria; o programa
 mostra economia, investimento, VPL, payback, a fatura mês a mês, o estado de carga num dia útil e a comparação de todos os tamanhos.
 
@@ -79,7 +79,7 @@ O código foi desenvolvido em conjunto pelo grupo no GitHub.
 | `src/fatura.py` | Fatura mensal com e sem bateria: energia na ponta e fora, crédito, demanda (Victor) |
 | `app_desktop.py` | Programa de janela (PySide6), 100% local, com os mesmos módulos do estudo; é o que o instalador leva |
 | `app.py` | A mesma tela no navegador, em Streamlit (Victor) |
-| `tests/test_modelo.py` | 27 testes automáticos (balanço e limites da bateria, VPL, TIR, demanda, fatura, anos reais) |
+| `tests/` (3 arquivos) | 27 testes automáticos (balanço e limites da bateria, VPL, TIR, demanda, fatura, anos reais) |
 
 Premissas e limitações: `docs/limitacoes_e_premissas.md`. Fontes de cada número: `docs/fontes.md`.
 

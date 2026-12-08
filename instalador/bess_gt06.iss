@@ -14,9 +14,9 @@
 [Setup]
 AppId={{7C2F4E1A-6B3D-4F8E-9A51-0D2C6B8E4F17}
 AppName=BESS GT-06
-AppVersion=2.0
-AppVerName=BESS GT-06 2.0
-VersionInfoVersion=2.0
+AppVersion=2.1
+AppVerName=BESS GT-06 2.1
+VersionInfoVersion=2.1
 AppPublisher=GT-06-IA (POLI/UPE)
 AppPublisherURL=https://github.com/thlc-ship-it/bess-gt06-ia
 AppSupportURL=https://github.com/thlc-ship-it/bess-gt06-ia
@@ -50,7 +50,7 @@ Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
 
 [Messages]
 WelcomeLabel1=Bem-vindo ao BESS GT-06
-WelcomeLabel2=Ferramenta do GT-06-IA (IA 2026.2, POLI/UPE) que avalia uma bateria em uma empresa do Grupo A4 com energia solar e compara uma regra fixa com um agente de Q-learning.%n%nÉ um programa 100% local: abre na própria janela, sem navegador, sem internet e sem senha de administrador.
+WelcomeLabel2=Ferramenta do GT-06-IA (IA 2026.2, POLI/UPE) que avalia uma bateria em uma empresa do Grupo A4 com energia solar e compara uma regra fixa com um agente de Q-learning.%n%nÉ um programa 100% local: abre na própria janela, sem navegador, sem servidor e sem senha de administrador; procura atualizações no GitHub quando você pede.
 FinishedHeadingLabel=Tudo pronto!
 FinishedLabel=O BESS GT-06 foi instalado. Escolha o tamanho da bateria e a estratégia na barra lateral e clique em Calcular.
 ClickFinish=Clique em Concluir para sair.

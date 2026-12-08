@@ -1,10 +1,13 @@
-"""BESS GT-06 — aplicativo de janela (PySide6), 100% local: sem navegador, sem servidor e sem internet.
+"""BESS GT-06 — aplicativo de janela (PySide6), 100% local: sem navegador e sem servidor; só o botão "Procurar atualização" usa a internet.
 
 Usa as mesmas funções do estudo (src/), então os números são os mesmos da tabela e do artigo.
 Rodar na raiz do projeto:  python app_desktop.py
 O app.py (Streamlit) continua no projeto como a versão de navegador.
 """
+import json
 import os
+import re
+import urllib.request
 import sys
 from pathlib import Path
 
@@ -26,7 +29,17 @@ from src.economia import avaliar, premissas
 from src.fatura import fatura_mensal
 from src.simulador import carregar_caso, custo_anual, regra_simples, simular
 
-VERSAO = "2.0"
+VERSAO = "2.1"
+API_RELEASE = "https://api.github.com/repos/thlc-ship-it/bess-gt06-ia/releases/latest"
+
+
+def versao(texto):
+    """'BESS GT-06 2.10 – ...' -> (2, 10); None se não houver número de versão."""
+    m = re.search(r"\b(\d+)\.(\d+)\b", texto or "")
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+assert versao("BESS GT-06 2.10 – 4ª Avaliação (08/12/2026)") == (2, 10) > versao(VERSAO) and versao("sem versão") is None
 RAIZ = Path(__file__).resolve().parent
 RESULTADOS = RAIZ / "docs" / "resultados" / "resultados.csv"
 CACHE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "BESS_GT06" / "qlearning"
@@ -225,6 +238,9 @@ class Janela(QMainWindow):
         lay.addWidget(self.b_calc)
         gh = QPushButton("Código no GitHub", objectName="link")
         gh.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(GITHUB))); lay.addWidget(gh)
+        at = QPushButton("Procurar atualização", objectName="link")
+        at.setToolTip("Consulta a última versão no GitHub (só aqui o programa usa a internet)")
+        at.clicked.connect(self._atualizar); lay.addWidget(at)
         self._mudou_tamanho()
         return f
 
@@ -305,7 +321,7 @@ class Janela(QMainWindow):
             "<h3>Grupo GT-06-IA</h3><p>Tarcízio Henrique de Lima Castro, Julya Roberta Oliveira de Melo, "
             "Victor de Araújo Vieira e Vinícius Tenório Ferro Maciel.<br>Inteligência Artificial 2026.2 · Prof. Eduardo Sodré · POLI/UPE</p>"
             f"<p>Código: <a href='{GITHUB}'>{GITHUB}</a></p>"
-            "<p style='color:#64748B'>Tudo roda neste computador: não usa internet, navegador nem servidor.</p>")
+            "<p style='color:#64748B'>Tudo roda neste computador, sem navegador nem servidor. A internet só é usada no botão Procurar atualização.</p>")
         t.setWordWrap(True); t.setOpenExternalLinks(True); t.setAlignment(Qt.AlignTop)
         lay.addWidget(t)
         self.abas.addTab(w, "Sobre")
@@ -340,6 +356,28 @@ class Janela(QMainWindow):
         pr["tma"], pr["reajuste"] = self.s_tma.value() / 100, self.s_reaj.value() / 100
         pr["bateria_rs_kwh"] = self.s_bat.value()
         return pr
+
+    def _atualizar(self):
+        """Consulta a última Release no GitHub e, se for mais nova, oferece baixar o instalador."""
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            req = urllib.request.Request(API_RELEASE, headers={"User-Agent": "BESS-GT06", "Accept": "application/vnd.github+json"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                rel = json.load(r)
+        except Exception as erro:  # sem internet, GitHub fora do ar, limite da API
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, "Atualização", f"Não foi possível consultar o GitHub agora.\n\n{erro}")
+            return
+        QApplication.restoreOverrideCursor()
+        nova = versao(rel.get("name")) or versao(rel.get("tag_name"))
+        if nova is None or nova <= versao(VERSAO):
+            QMessageBox.information(self, "Atualização", f"Você já tem a versão mais recente ({VERSAO}).")
+            return
+        exe = next((a["browser_download_url"] for a in rel.get("assets", []) if a["name"].endswith(".exe")), rel.get("html_url"))
+        if QMessageBox.question(self, "Atualização", f"Há uma versão nova: {nova[0]}.{nova[1]} (você tem a {VERSAO}).\n\n"
+                                "Baixar o instalador agora? Feche o programa e execute o arquivo baixado: ele atualiza no mesmo lugar."
+                                ) == QMessageBox.StandardButton.Yes:
+            QDesktopServices.openUrl(QUrl(exe))
 
     def _mostrar(self, politica):
         e = self.e_nom

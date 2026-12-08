@@ -18,6 +18,7 @@ COMO USAR
 
 O QUE É INSTALADO
   - Um programa de janela própria, 100% local: não usa navegador, internet nem servidor.
+    O botão "Procurar atualização" consulta o GitHub (só quando você clica).
   - Opcional: o artigo do projeto (PDF).
   - Tudo fica na sua pasta de usuário; não precisa de administrador.
   - Para remover: Configurações > Aplicativos > BESS GT-06 > Desinstalar.
