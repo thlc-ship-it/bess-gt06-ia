@@ -1,0 +1,25 @@
+﻿BESS GT-06 - Bateria em empresa A4 com energia solar
+IA 2026.2 - Prof. Eduardo Sodré - POLI/UPE
+
+O QUE A FERRAMENTA FAZ
+  - Simula, hora a hora, um ano de uma empresa do Grupo A4 (tarifa Verde, Neoenergia PE) com 300 kWp de geração solar e uma bateria (BESS).
+  - Compara duas formas de operar a bateria:
+      E1 - regra fixa (carrega com sobra de sol, descarrega na ponta);
+      E2 - agente de Q-learning que aprende quando carregar e descarregar.
+  - Mostra a fatura mês a mês, a economia, o VPL e o retorno para cada tamanho de bateria.
+
+COMO USAR
+  1. Termine a instalação e deixe marcado "Abrir a ferramenta agora".
+  2. Uma janela preta abre e, em seguida, o navegador em http://localhost:8501.
+     Deixe a janela preta aberta enquanto usa; para sair, feche-a.
+  3. Na barra lateral, escolha o tamanho da bateria e os parâmetros e veja os resultados.
+
+O QUE É INSTALADO
+  - Um Python portátil com as bibliotecas (não mexe em outro Python do computador).
+  - O código da ferramenta e o artigo do projeto (PDF).
+  - Tudo fica na sua pasta de usuário; não precisa de administrador nem de internet.
+  - Para remover: Configurações > Aplicativos > BESS GT-06 > Desinstalar.
+
+Grupo: Tarcízio Henrique de Lima Castro, Julya Roberta Oliveira de Melo,
+Victor de Araújo Vieira e Vinícius Tenório Ferro Maciel.
+Código: https://github.com/thlc-ship-it/bess-gt06-ia
