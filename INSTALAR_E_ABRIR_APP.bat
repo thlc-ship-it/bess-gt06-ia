@@ -1,9 +1,9 @@
 @echo off
-rem Instala (so na 1a vez) e abre a ferramenta no navegador. Windows. Precisa de Python 3.11 a 3.14 e internet na 1a vez.
+rem Instala (so na 1a vez) e abre o programa (janela propria, 100% local). Windows. Precisa de Python 3.11 a 3.14 e internet na 1a vez.
 chcp 65001 >nul
 cd /d "%~dp0"
 set "VPY=.venv\Scripts\python.exe"
-if exist ".venv\instalado.ok" goto abrir
+if exist ".venv\instalado_v2.ok" goto abrir
 
 echo [1/3] Procurando Python 3.11 a 3.14...
 set "PY="
@@ -29,15 +29,12 @@ if exist .venv rmdir /s /q .venv
 
 echo [3/3] Instalando as bibliotecas (alguns minutos, precisa de internet)...
 "%VPY%" -m pip install --disable-pip-version-check -q -r requirements.txt || goto erro
-echo ok> ".venv\instalado.ok"
+echo ok> ".venv\instalado_v2.ok"
 
 :abrir
 echo.
-echo Abrindo a ferramenta em http://localhost:8501
-echo Deixe esta janela aberta enquanto usa. Para sair, feche esta janela.
-start "" cmd /c "timeout /t 8 >nul & start http://localhost:8501"
-"%VPY%" -m streamlit run app.py --server.port 8501
-pause
+echo Abrindo o BESS GT-06...
+start "" "%~dp0.venv\Scripts\pythonw.exe" app_desktop.py
 exit /b 0
 
 :erro

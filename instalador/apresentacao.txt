@@ -9,15 +9,17 @@ O QUE A FERRAMENTA FAZ
   - Mostra a fatura mês a mês, a economia, o VPL e o retorno para cada tamanho de bateria.
 
 COMO USAR
-  1. Termine a instalação e deixe marcado "Abrir a ferramenta agora".
-  2. Uma janela preta abre e, em seguida, o navegador em http://localhost:8501.
-     Deixe a janela preta aberta enquanto usa; para sair, feche-a.
-  3. Na barra lateral, escolha o tamanho da bateria e os parâmetros e veja os resultados.
+  1. Termine a instalação e deixe marcado "Abrir o BESS GT-06 agora".
+  2. Na barra lateral, escolha o tamanho da bateria, a estratégia e, se quiser, mude a TMA,
+     o reajuste da tarifa e o preço da bateria. Clique em Calcular.
+  3. Veja a economia, o investimento, o VPL e o payback, a fatura mês a mês, o estado de carga
+     num dia útil e a comparação de todos os tamanhos.
+  O Q-learning treina na 1ª vez de cada tamanho (1 a 2 minutos) e fica guardado.
 
 O QUE É INSTALADO
-  - Um Python portátil com as bibliotecas (não mexe em outro Python do computador).
-  - O código da ferramenta e o artigo do projeto (PDF).
-  - Tudo fica na sua pasta de usuário; não precisa de administrador nem de internet.
+  - Um programa de janela própria, 100% local: não usa navegador, internet nem servidor.
+  - Opcional: o artigo do projeto (PDF).
+  - Tudo fica na sua pasta de usuário; não precisa de administrador.
   - Para remover: Configurações > Aplicativos > BESS GT-06 > Desinstalar.
 
 Grupo: Tarcízio Henrique de Lima Castro, Julya Roberta Oliveira de Melo,

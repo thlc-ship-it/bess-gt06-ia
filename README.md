@@ -30,9 +30,13 @@ Tabela completa (6 tamanhos, de 25 a 400 kWh) e figuras: `docs/resultados/`.
 
 ## Abrir a ferramenta em qualquer computador
 
+A ferramenta é um **programa de janela própria, 100% local** (`app_desktop.py`, em PySide6): não usa navegador, servidor nem internet.
+Escolha o tamanho da bateria, a estratégia (regra simples ou Q-learning) e, se quiser, a TMA, o reajuste e o preço da bateria; o programa
+mostra economia, investimento, VPL, payback, a fatura mês a mês, o estado de carga num dia útil e a comparação de todos os tamanhos.
+
 **Windows, sem precisar de Python:** baixe `Instalar_BESS_GT06.exe` na aba **Releases** deste repositório no GitHub e dê dois cliques.
-O instalador já traz o Python e as bibliotecas (não precisa de internet depois do download nem de senha de administrador) e cria o atalho
-"BESS GT-06" na área de trabalho. Como o instalador não tem assinatura digital paga, o Windows pode mostrar "O Windows protegeu o computador":
+O instalador traz o programa pronto (não precisa de internet depois do download nem de senha de administrador) e cria os atalhos
+"BESS GT-06". Como o instalador não tem assinatura digital paga, o Windows pode mostrar "O Windows protegeu o computador":
 clique em **Mais informações** e depois em **Executar assim mesmo**. Para remover: Iniciar > "Desinstalar BESS GT-06".
 
 **Com Python instalado (Windows, macOS ou Linux):**
@@ -40,7 +44,7 @@ clique em **Mais informações** e depois em **Executar assim mesmo**. Para remo
 1. Tenha o Python 3.11 a 3.14 instalado (https://www.python.org/downloads/; no Windows, marque "Add python.exe to PATH").
 2. **Windows:** dê dois cliques em `INSTALAR_E_ABRIR_APP.bat`. **macOS/Linux:** `bash instalar_e_abrir_app.sh`.
 3. Na 1ª vez ele cria a pasta `.venv` e instala as bibliotecas (cerca de 2 minutos, precisa de internet); depois só abre.
-   A ferramenta abre no navegador em http://localhost:8501. Deixe a janela preta aberta enquanto usa.
+   Depois o programa abre na própria janela.
 
 ## Como rodar
 
@@ -53,7 +57,8 @@ python -m src.sensibilidade # robustez (5 sementes) e sensibilidade do VPL (cerc
 python -m src.fora_da_amostra # Q-learning treinado no ano típico e testado em 2015-2020 (cerca de 2 min)
 python -m src.fatura      # fatura mensal sem e com bateria de 50 kWh -> docs/resultados/fatura_mensal.csv
 python -m pytest -q        # testes (26)
-streamlit run app.py      # interface: escolhe tamanho e estratégia, mostra economia, VPL e fatura
+python app_desktop.py     # programa de janela (100% local): tamanho, estratégia, premissas, economia, VPL e fatura
+streamlit run app.py      # a mesma tela no navegador (versão Streamlit)
 # rode sempre pelo terminal, na pasta que tem src/ e tests/; o botão Run do VS Code dá "No module named 'src'"
 ```
 
@@ -72,7 +77,8 @@ O código foi desenvolvido em conjunto pelo grupo no GitHub.
 | `src/sensibilidade.py` | Robustez do Q-learning e sensibilidade do VPL |
 | `src/fora_da_amostra.py` | Q-learning treinado no ano típico e testado nos anos reais de sol, 2015 a 2020 (Vinícius) |
 | `src/fatura.py` | Fatura mensal com e sem bateria: energia na ponta e fora, crédito, demanda (Victor) |
-| `app.py` | Interface em Streamlit com os mesmos módulos do estudo (Victor) |
+| `app_desktop.py` | Programa de janela (PySide6), 100% local, com os mesmos módulos do estudo; é o que o instalador leva |
+| `app.py` | A mesma tela no navegador, em Streamlit (Victor) |
 | `tests/test_modelo.py` | 26 testes automáticos (balanço e limites da bateria, VPL, demanda, fatura, anos reais) |
 
 Premissas e limitações: `docs/limitacoes_e_premissas.md`. Fontes de cada número: `docs/fontes.md`.

@@ -7,3 +7,4 @@ openpyxl
 matplotlib
 pytest
 streamlit==1.67.0
+PySide6-Essentials>=6.8
