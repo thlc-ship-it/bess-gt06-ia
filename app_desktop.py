@@ -279,9 +279,11 @@ class Janela(QMainWindow):
             g.ax.axhline(0, color="#475569", linewidth=0.8); g.ax.set_ylabel("VPL (mil R$)")
             g.ax.legend(frameon=False, fontsize=9); g.fig.tight_layout()
             cols = {"estrategia": "Estratégia", "energia_kwh": "kWh", "potencia_kw": "kW", "economia_ano1_rs": "Economia (R$/ano)",
-                    "investimento_rs": "Investimento (R$)", "vpl_rs": "VPL (R$)", "payback_anos": "Payback (anos)"}
+                    "investimento_rs": "Investimento (R$)", "vpl_rs": "VPL (R$)", "tir_pct": "TIR (%)",
+                    "payback_anos": "Payback (anos)", "payback_desc_anos": "Payback desc. (anos)"}
             t = df[list(cols)].rename(columns=cols); t.index = range(1, len(t) + 1)
-            t["Payback (anos)"] = t["Payback (anos)"].map(lambda v: f"{v:.1f}".replace(".", ","))
+            for c in ("TIR (%)", "Payback (anos)", "Payback desc. (anos)"):
+                t[c] = t[c].map(lambda v: "—" if pd.isna(v) else f"{v:.1f}".replace(".", ","))
             lay.addWidget(tabela(t, 0), 2)
             n = QLabel("Resultado do estudo (premissas do artigo). Com a regra simples, o VPL da tela é igual ao desta tabela.")
         else:
@@ -347,11 +349,13 @@ class Janela(QMainWindow):
         nome = "Q-learning" if self.r_e2.isChecked() else "regra simples"
         self.c_eco.mostrar(reais(eco), f"{eco / self.custo_sem:.1%} da conta de {reais(self.custo_sem)}".replace(".", ",", 1))
         self.c_inv.mostrar(reais(a["capex_rs"]), f"O&M de {reais(a['om_rs_ano'])} por ano")
-        self.c_vpl.mostrar(reais(a["vpl_rs"]), f"{pr['anos']} anos, TMA de {pr['tma']:.1%}".replace(".", ","),
+        tir = "TIR negativa" if a["tir"] is None or a["tir"] < 0 else f"TIR de {a['tir']:.1%}"
+        self.c_vpl.mostrar(reais(a["vpl_rs"]), f"{tir} · TMA de {pr['tma']:.1%} · {pr['anos']} anos".replace(".", ","),
                            VERDE if a["vpl_rs"] >= 0 else "#DC2626")
-        pb = a["payback_anos"]
+        pb, pbd = a["payback_anos"], a["payback_desc_anos"]
         self.c_pay.mostrar("não se paga" if pb is None else f"{pb:.1f} anos".replace(".", ","),
-                           f"{e} kWh · {nome}")
+                           ("descontado: não se paga" if pbd is None else f"descontado: {pbd:.1f} anos".replace(".", ","))
+                           + f" · {e} kWh · {nome}")
         self.f_com = fatura_mensal(self.caso, self.com); self.f_com.index = MESES
         self._grafico_fatura(); self._tabela_fatura(); self._grafico_dia()
 

@@ -109,6 +109,6 @@ O total do grupo fica 5% acima do valor da Greener. Isso apoia o conjunto, mas *
 ## O que continua em aberto
 
 1. Crédito compensado: **resolvido** para 2026 e início de 2027 (Tabela 4 e REN 1.000 lidas). Para 2028 em diante, acompanhar a valoração do art. 17.
-2. Série de 12 meses de PIS/COFINS: faltam abr, mai, jun e ago/2026 (5 de 12 meses conferidos).
+2. Série de 12 meses de PIS/COFINS: faltam abr, mai, jun e ago/2026 (5 de 12 meses conferidos). **Atualizado em 08/12/2026:** 49 faturas A4 e B3 (referências 04 a 07/2026) acrescentaram dois ciclos distintos (1,34%/6,20% e 1,13%/5,24%); média de 7 ciclos: PIS 1,14% e COFINS 5,29%, fator 1,344.
 3. Contrato real de ACL: cotação de comercializadora.
 4. PCS de 50 a 100 kW: cotação de integrador nacional.

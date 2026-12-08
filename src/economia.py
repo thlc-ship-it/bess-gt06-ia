@@ -1,4 +1,4 @@
-"""Avaliação econômica de um tamanho de bateria: investimento, fluxo de caixa, VPL e payback."""
+"""Avaliação econômica de um tamanho de bateria: investimento, fluxo de caixa, VPL, TIR e payback (simples e descontado)."""
 import json
 
 from src.simulador import PROC
@@ -16,16 +16,35 @@ def premissas():
 
 
 def avaliar(economia_ano1, e_nom, p_nom, pr):
-    """Economia do 1º ano (R$) -> investimento, VPL e payback simples (anos; None se não paga no horizonte)."""
+    """Economia do 1º ano (R$) -> investimento, VPL, TIR (fração) e paybacks simples e descontado (anos; None se não paga)."""
     capex = (pr["bateria_rs_kwh"] + pr["instalacao_rs_kwh"]) * e_nom + pr["pcs_rs_kw"] * p_nom
     om = pr["om_pct"] / 100 * capex
     # Simplificação: a economia cai na mesma proporção que a capacidade da bateria.
     fluxos = [economia_ano1 * (1 + pr["reajuste"]) ** (t - 1) * (1 - pr["degradacao"]) ** (t - 1) - om
               for t in range(1, pr["anos"] + 1)]
     vpl = -capex + sum(f / (1 + pr["tma"]) ** t for t, f in enumerate(fluxos, 1))
-    acum, payback = -capex, None
+    descontados = [f / (1 + pr["tma"]) ** t for t, f in enumerate(fluxos, 1)]
+    return {"capex_rs": capex, "om_rs_ano": om, "vpl_rs": vpl, "tir": tir(capex, fluxos),
+            "payback_anos": payback(capex, fluxos), "payback_desc_anos": payback(capex, descontados)}
+
+
+def payback(capex, fluxos):
+    """Ano em que o fluxo acumulado zera (interpolado dentro do ano); None se não paga no horizonte."""
+    acum = -capex
     for t, f in enumerate(fluxos, 1):
-        if acum + f >= 0 and payback is None:
-            payback = t - 1 + (-acum / f)       # interpolação dentro do ano
+        if acum + f >= 0:
+            return t - 1 + (-acum / f)
         acum += f
-    return {"capex_rs": capex, "om_rs_ano": om, "vpl_rs": vpl, "payback_anos": payback}
+    return None
+
+
+def tir(capex, fluxos):
+    """Taxa que zera o VPL, por bisseção entre -90% e 100% a.a.; None se o VPL não troca de sinal nesse intervalo."""
+    vpl = lambda r: -capex + sum(f / (1 + r) ** t for t, f in enumerate(fluxos, 1))  # noqa: E731
+    a, b = -0.9, 1.0
+    if vpl(a) * vpl(b) > 0:
+        return None
+    for _ in range(100):
+        m = (a + b) / 2
+        a, b = (m, b) if vpl(a) * vpl(m) > 0 else (a, m)
+    return (a + b) / 2

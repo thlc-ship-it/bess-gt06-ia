@@ -16,7 +16,7 @@ Para declarar no artigo e na apresentação. Cada item é uma pergunta que o pro
 - O estudo principal treina e avalia o Q-learning no mesmo ano típico. O teste em 2015 a 2020 (`docs/resultados/fora_da_amostra.md`) usa 1 semente e a mesma carga, e o ano típico é a média desses anos (não é totalmente independente). O ano típico superestima a economia da bateria de 50 kWh nesses anos. O resultado varia com a semente: em 400 kWh, 1 de 5 sementes ficou 11% abaixo da regra simples (`docs/resultados/sensibilidade.md`).
 
 ## Tarifa e conta de energia
-- Tarifa A4 Verde da REH 3.583/2026, **com impostos**: ICMS 20,5%, PIS 1,11% e COFINS 5,12% em cascata (fator 1,341), aplicados à energia comprada e ao crédito da energia injetada. Ponta das 17:30 às 20:29 em dias úteis; as horas 17 e 20 contam pela metade.
+- Tarifa A4 Verde da REH 3.583/2026, **com impostos**: ICMS 20,5%, PIS 1,14% e COFINS 5,29% em cascata (fator 1,344; PIS/COFINS: média de 7 ciclos de faturamento, dez/2025 a set/2026), aplicados à energia comprada e ao crédito da energia injetada. Ponta das 17:30 às 20:29 em dias úteis; as horas 17 e 20 contam pela metade.
 - A energia injetada vale o crédito fora da ponta da Tabela 4 da REH (R$ 0,379/kWh sem impostos, R$ 0,508/kWh com impostos), um valor fixo. Simplificação: os impostos incidem igual sobre a energia compensada; a isenção de ICMS sobre parte dela em PE não foi modelada.
 - **Demanda:** cobrada pelo maior pico horário de compra de cada mês (R$ 26,17/kW com impostos). Simplificação: a demanda contratada é igual à medida (sem ultrapassagem nem sobra contratada). A carga pela rede não passa do pico do mês já registrado.
 

@@ -93,3 +93,14 @@ def test_fatura_mensal_soma_o_custo_anual(caso, e_nom):
     f = fatura_mensal(caso, r)
     assert len(f) == 12 and (f.credito_rs <= 0).all()
     assert abs(f.total_rs.sum() - custo_anual(caso, r)) < 1.0
+
+
+def test_tir_e_payback_descontado_a_mao():
+    pr = {"bateria_rs_kwh": 1000, "instalacao_rs_kwh": 0, "pcs_rs_kw": 0, "om_pct": 0, "tma": 0.10, "reajuste": 0.0, "degradacao": 0.0, "anos": 10}
+    a = avaliar(25_000, 100, 0, pr)
+    # à mão: 25 mil/1,1^t acumulado = 94.769 no ano 5; falta 5.231 de 14.112 no ano 6 -> 5,37 anos
+    assert a["payback_desc_anos"] == pytest.approx(5 + 5_231 / 14_112, abs=0.01)
+    assert sum(25_000 / (1 + a["tir"]) ** t for t in range(1, 11)) == pytest.approx(100_000, rel=1e-6)
+    assert a["tir"] == pytest.approx(0.2141, abs=0.0005)
+    ruim = avaliar(1_000, 100, 0, pr)        # não se paga: TIR negativa e sem payback descontado
+    assert ruim["tir"] < 0 and ruim["payback_desc_anos"] is None

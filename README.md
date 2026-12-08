@@ -6,27 +6,27 @@ Projeto da disciplina de Inteligência Artificial (Prof. Sodré, 2026.2). Tarcí
 **Pergunta:** uma bateria se paga para essa empresa? De que tamanho, e operada como?
 **IA:** a bateria é operada por Q-learning tabular (aprendizado por reforço) e comparada com uma regra simples.
 
-## Resultado principal (com impostos e demanda, TMA de 16%, 10 anos, degradação de 2% ao ano)
+## Resultado principal (com impostos e demanda, TMA de 16%, 10 anos, degradação de 2% ao ano; PIS/COFINS médio de 7 ciclos de faturas)
 
-| Bateria | Estratégia | Economia no 1º ano (da demanda) | Investimento | VPL | Payback |
-|---|---|---|---|---|---|
-| **25 kWh / 8 kW** | Regra simples (E1) | R$ 9,7 mil (R$ 2,6 mil) | R$ 46 mil | **+R$ 0,4 mil** | 5,0 anos |
-| **25 kWh / 8 kW** | Q-learning (E2) | R$ 10,0 mil (R$ 2,6 mil) | R$ 46 mil | **+R$ 1,8 mil** | 4,9 anos |
-| 50 kWh / 17 kW | Regra simples (E1) | R$ 19,0 mil (R$ 4,8 mil) | R$ 91 mil | −R$ 1,0 mil | 5,1 anos |
-| 50 kWh / 17 kW | Q-learning (E2) | R$ 19,1 mil (R$ 4,8 mil) | R$ 91 mil | −R$ 0,7 mil | 5,1 anos |
-| 400 kWh / 133 kW | Regra simples (E1) | R$ 104,7 mil (R$ 5,0 mil) | R$ 730 mil | −R$ 261 mil | 7,5 anos |
-| 400 kWh / 133 kW | Q-learning (E2) | R$ 118,6 mil (R$ 7,3 mil) | R$ 730 mil | −R$ 187 mil | 6,6 anos |
+| Bateria | Estratégia | Economia no 1º ano (da demanda) | Investimento | VPL | TIR | Payback | Payback descontado |
+|---|---|---|---|---|---|---|---|
+| **25 kWh / 8 kW** | Regra simples (E1) | R$ 9,7 mil (R$ 2,6 mil) | R$ 46 mil | **+R$ 0,5 mil** | 16,3% | 5,0 anos | 9,8 anos |
+| **25 kWh / 8 kW** | Q-learning (E2) | R$ 10,0 mil (R$ 2,6 mil) | R$ 46 mil | **+R$ 1,9 mil** | 17,1% | 4,9 anos | 9,3 anos |
+| 50 kWh / 17 kW | Regra simples (E1) | R$ 19,1 mil (R$ 4,8 mil) | R$ 91 mil | −R$ 0,8 mil | 15,8% | 5,1 anos | — |
+| 50 kWh / 17 kW | Q-learning (E2) | R$ 19,1 mil (R$ 4,8 mil) | R$ 91 mil | −R$ 0,5 mil | 15,8% | 5,1 anos | — |
+| 400 kWh / 133 kW | Regra simples (E1) | R$ 104,9 mil (R$ 5,0 mil) | R$ 730 mil | −R$ 260 mil | 6,1% | 7,5 anos | — |
+| 400 kWh / 133 kW | Q-learning (E2) | R$ 118,4 mil (R$ 7,2 mil) | R$ 730 mil | −R$ 189 mil | 9,0% | 6,6 anos | — |
 
 **Resposta no ano típico (ver abaixo o teste nos anos reais):** a bateria **não se paga de forma robusta**. Só a de 25 kWh tem VPL positivo, e pequeno;
-a de 50 kWh fica perto de zero, e de 100 kWh para cima o VPL é negativo. O payback fica abaixo de 10 anos porque não desconta o dinheiro no tempo.
+a de 50 kWh fica perto de zero, e de 100 kWh para cima o VPL é negativo. A TIR só supera a TMA de 16% na de 25 kWh (16,3% e 17,1%), a única com payback descontado dentro dos 10 anos (9,8 e 9,3 anos); o payback simples fica abaixo de 10 anos em todos os tamanhos porque não desconta o dinheiro no tempo.
 Na bateria pequena, o corte do pico de demanda pesa (cerca de um quarto da economia) e a regra simples já é quase ótima.
-O Q-learning se destaca nas baterias grandes (+13% de economia em 400 kWh): carrega também pela rede (33 MWh/ano,
-contra zero na regra), descarrega mais na ponta e corta mais o pico do mês (R$ 7,3 mil contra R$ 5,0 mil de demanda por ano).
+O Q-learning se destaca nas baterias grandes (+13% de economia em 400 kWh): carrega também pela rede (47 MWh/ano,
+contra zero na regra), descarrega mais na ponta e corta mais o pico do mês (R$ 7,2 mil contra R$ 5,0 mil de demanda por ano).
 Tabela completa (6 tamanhos, de 25 a 400 kWh) e figuras: `docs/resultados/`.
 
-**Robustez (5 sementes):** em 50 kWh o Q-learning dá sempre R$ 19,0 a 19,1 mil, empatado com a regra. Em 400 kWh, 4 sementes ganham 12 a 14% da regra, mas uma fica 11% abaixo: o treino nem sempre acha a melhor política.
-**Teste nos anos reais de sol (2015 a 2020, treino só no ano típico, semente 0):** o Q-learning ganha da regra nos 6 anos (+6,5 a 9,9% em 50 kWh; +8,7 a 12,6% em 400 kWh). **Mas a economia em 50 kWh cai** para R$ 16,1 a 17,3 mil (E1) e R$ 17,3 a 18,7 mil (E2). Se cada valor se repetisse por 10 anos (com reajuste e degradação), o VPL ficaria negativo nos 6 anos com as duas estratégias: −R$ 10 a −17 mil na regra e −R$ 3 a −10 mil no Q-learning. A maior parte da queda vem da demanda: o ano típico é uma média, e na regra o corte de demanda cai de R$ 4,8 mil para R$ 2,4 a 3,4 mil. O ano típico é a média desses mesmos 6 anos, então o teste não é totalmente independente. Detalhes: `docs/resultados/fora_da_amostra.md`.
-**Sensibilidade (50 kWh):** o VPL, perto de zero no caso-base, fica positivo com bateria 30% mais barata (+R$ 20 mil), economia 20% maior (+R$ 19 mil), TMA de 12% (+R$ 15 mil) ou reajuste de 8% (+R$ 10 mil); e negativo com TMA de 20%, bateria 30% mais cara, tarifa sem reajuste ou economia 20% menor (−R$ 14 a −22 mil). Detalhes: `docs/resultados/sensibilidade.md`.
+**Robustez (5 sementes):** em 50 kWh o Q-learning dá sempre cerca de R$ 19,1 mil, empatado com a regra. Em 400 kWh, as 5 sementes ganham da regra (11,6 a 12,9%); a política varia de uma semente para outra, e em 100 kWh o Q-learning fica ligeiramente abaixo da regra.
+**Teste nos anos reais de sol (2015 a 2020, treino só no ano típico, semente 0):** o Q-learning ganha da regra nos 6 anos (+5,7 a 10,5% em 50 kWh; +6,7 a 10,4% em 400 kWh). **Mas a economia em 50 kWh cai** para R$ 16,1 a 17,3 mil (E1) e R$ 17,1 a 18,6 mil (E2). Se cada valor se repetisse por 10 anos (com reajuste e degradação), o VPL ficaria negativo nos 6 anos com as duas estratégias: −R$ 10 a −17 mil na regra e −R$ 3 a −11 mil no Q-learning. A maior parte da queda vem da demanda: o ano típico é uma média, e na regra o corte de demanda cai de R$ 4,8 mil para R$ 2,4 a 3,4 mil. O ano típico é a média desses mesmos 6 anos, então o teste não é totalmente independente. Detalhes: `docs/resultados/fora_da_amostra.md`.
+**Sensibilidade (50 kWh):** o VPL, perto de zero no caso-base, fica positivo com bateria 30% mais barata (+R$ 20 mil), economia 20% maior (+R$ 19 mil), TMA de 12% (+R$ 15 mil) ou reajuste de 8% (+R$ 10 mil); e negativo com TMA de 20%, bateria 30% mais cara, tarifa sem reajuste ou economia 20% menor (−R$ 13 a −22 mil). Detalhes: `docs/resultados/sensibilidade.md`.
 
 ## Abrir a ferramenta em qualquer computador
 
@@ -56,7 +56,7 @@ python -m src.estudo       # E1 e E2 para 6 tamanhos -> docs/resultados/ (cerca 
 python -m src.sensibilidade # robustez (5 sementes) e sensibilidade do VPL (cerca de 10 min)
 python -m src.fora_da_amostra # Q-learning treinado no ano típico e testado em 2015-2020 (cerca de 2 min)
 python -m src.fatura      # fatura mensal sem e com bateria de 50 kWh -> docs/resultados/fatura_mensal.csv
-python -m pytest -q        # testes (26)
+python -m pytest -q        # testes (27)
 python app_desktop.py     # programa de janela (100% local): tamanho, estratégia, premissas, economia, VPL e fatura
 streamlit run app.py      # a mesma tela no navegador (versão Streamlit)
 # rode sempre pelo terminal, na pasta que tem src/ e tests/; o botão Run do VS Code dá "No module named 'src'"
@@ -79,7 +79,7 @@ O código foi desenvolvido em conjunto pelo grupo no GitHub.
 | `src/fatura.py` | Fatura mensal com e sem bateria: energia na ponta e fora, crédito, demanda (Victor) |
 | `app_desktop.py` | Programa de janela (PySide6), 100% local, com os mesmos módulos do estudo; é o que o instalador leva |
 | `app.py` | A mesma tela no navegador, em Streamlit (Victor) |
-| `tests/test_modelo.py` | 26 testes automáticos (balanço e limites da bateria, VPL, demanda, fatura, anos reais) |
+| `tests/test_modelo.py` | 27 testes automáticos (balanço e limites da bateria, VPL, TIR, demanda, fatura, anos reais) |
 
 Premissas e limitações: `docs/limitacoes_e_premissas.md`. Fontes de cada número: `docs/fontes.md`.
 

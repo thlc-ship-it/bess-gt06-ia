@@ -45,7 +45,9 @@ def main():
                            "da_demanda_rs": round(demanda_base - custo_demanda(caso, r.compra_kwh.to_numpy())),
                            "ciclos_ano": round(r.descarga_kwh.sum() / (caso["soc_max"] - caso["soc_min"]) / e),
                            "investimento_rs": round(a["capex_rs"]), "vpl_rs": round(a["vpl_rs"]),
+                           "tir_pct": None if a["tir"] is None else round(100 * a["tir"], 1),
                            "payback_anos": None if a["payback_anos"] is None else round(a["payback_anos"], 1),
+                           "payback_desc_anos": None if a["payback_desc_anos"] is None else round(a["payback_desc_anos"], 1),
                            "preco_bateria_vpl_zero_rs_kwh": round(preco_que_zera_vpl(eco, e, p, pr))})
             if e == TAMANHO_DESTAQUE:
                 guardado[nome] = r
