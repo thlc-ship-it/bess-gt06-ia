@@ -57,9 +57,9 @@ streamlit run app.py      # interface: escolhe tamanho e estratégia, mostra eco
 # rode sempre pelo terminal, na pasta que tem src/ e tests/; o botão Run do VS Code dá "No module named 'src'"
 ```
 
-## Código (responsável: Tarcízio, com apoio do Claude)
+## Código
 
-Partes integradas para a 4ª Avaliação: Julya, degradação da bateria na conta (`src/economia.py`); Victor, fatura mensal e interface em Streamlit (`src/fatura.py`, `app.py`); Vinícius, teste do Q-learning nos anos reais de sol de 2015 a 2020 (`src/fora_da_amostra.py`).
+O código foi desenvolvido em conjunto pelo grupo no GitHub.
 
 | Módulo | O que faz |
 |---|---|
