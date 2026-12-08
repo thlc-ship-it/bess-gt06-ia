@@ -1,0 +1,11 @@
+parametro,valor,unidade,fabricante_modelo,fonte,link,data_acesso
+eficiencia_ida_e_volta,,%,,,,
+profundidade_descarga_max,,%,,,,
+soc_min,,%,,,,
+soc_max,,%,,,,
+c_rate_max,,kW por kWh,,,,
+ciclos_de_vida,,ciclos (informar DoD do ensaio),,,,
+degradacao_por_calendario,,% ao ano,,,,
+capacidade_fim_de_vida,,% da nominal,,,,
+autodescarga,,% ao mês,,,,
+temperatura_operacao,,°C,,,,

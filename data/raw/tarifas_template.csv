@@ -1,0 +1,20 @@
+campo,valor,unidade,fonte,link,data_acesso,observacao
+distribuidora,,,,,,confirmar com o grupo (provisório: Neoenergia Pernambuco)
+resolucao_homologatoria,,,,,,número e data da resolução da ANEEL
+vigencia_inicio,,,,,,
+vigencia_fim,,,,,,
+tusd_demanda,,R$/kW,,,,Grupo A4 Verde
+tusd_ponta,,R$/MWh,,,,Grupo A4 Verde
+tusd_fora_ponta,,R$/MWh,,,,Grupo A4 Verde
+te_ponta,,R$/MWh,,,,Grupo A4 Verde
+te_fora_ponta,,R$/MWh,,,,Grupo A4 Verde
+horas_ponta,,h,,,,horário oficial da distribuidora (provisório: 18 a 20 h)
+impostos_icms_pis_cofins,,%,,,,informar como foi considerado
+tusd_fio_b_valor,,R$/MWh,,,,"valor do componente TUSD Fio B na resolução ou nota técnica; se não achar, anotar a dúvida"
+bandeira_amarela,,R$/MWh,,,,"adicional da bandeira amarela na TE"
+bandeira_vermelha_p1,,R$/MWh,,,,"adicional da bandeira vermelha, patamar 1"
+bandeira_vermelha_p2,,R$/MWh,,,,"adicional da bandeira vermelha, patamar 2"
+tusd_fio_b_pct_2026,,%,Lei 14.300/2022,,,conferir o percentual vigente por ano no texto da lei
+branca_ponta,,R$/MWh,,,,opcional: Tarifa Branca Grupo B (TUSD + TE)
+branca_intermediario,,R$/MWh,,,,opcional
+branca_fora_ponta,,R$/MWh,,,,opcional

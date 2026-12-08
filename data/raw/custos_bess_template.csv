@@ -1,0 +1,11 @@
+item,valor,valor_min,valor_max,unidade,fonte,link,data_acesso,observacao
+capex_bateria,,,,R$/kWh,,,,custo do módulo de baterias LFP instalado em kWh
+capex_pcs_inversor,,,,R$/kW,,,,conversor/PCS bidirecional
+instalacao_e_bos,,,,R$/kWh ou % do capex,,,,"projeto, montagem, proteções, comissionamento"
+om_anual,,,,% do capex por ano,,,,
+vida_util,,,,anos,,,,calendário
+substituicao_bateria_ano,,,,ano,,,,"ano de reposição, se aplicável"
+capex_fv,,,,R$/kWp,,,,apenas como contexto da usina
+om_fv,,,,% do capex por ano,,,,
+ano_base_precos,,,,ano,,,,"ano a que se referem os preços acima (ex.: 2025)"
+cambio_referencia,,,,R$/US$,,,,"se a fonte estiver em dólar, anotar o câmbio usado"

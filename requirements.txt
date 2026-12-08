@@ -1,0 +1,9 @@
+pandas>=3.0
+numpy>=2.0
+pvlib>=0.16
+requests
+pyyaml
+openpyxl
+matplotlib
+pytest
+streamlit==1.67.0

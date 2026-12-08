@@ -1,0 +1,151 @@
+{
+ "gerado_em": "2026-11-26 16:27",
+ "escolhas": {
+  "bateria_base": "ZTROON ZTS48100S",
+  "bateria_otimista": "Dyness DL5.0C",
+  "eficiencia_sistema_pct": 90
+ },
+ "tarifas": {
+  "distribuidora": "Neoenergia Pernambuco (Companhia Energética de Pernambuco)",
+  "resolucao_homologatoria": "REH ANEEL nº 3.583, de 28/04/2026",
+  "vigencia_inicio": "29/04/2026",
+  "vigencia_fim": "28/04/2027",
+  "tusd_demanda": 19.51,
+  "tusd_ponta": 1128.06,
+  "tusd_fora_ponta": 123.59,
+  "te_ponta": 437.7,
+  "te_fora_ponta": 255.27,
+  "horas_ponta": 3.0,
+  "impostos_icms_pis_cofins": 20.5,
+  "tusd_fio_b_valor": 704.19,
+  "bandeira_amarela": 18.85,
+  "bandeira_vermelha_p1": 44.63,
+  "bandeira_vermelha_p2": 78.77,
+  "tusd_fio_b_pct_2026": 60.0,
+  "branca_ponta": 1624.79,
+  "branca_intermediario": 1053.41,
+  "branca_fora_ponta": 664.47,
+  "pis_medio": 1.11,
+  "cofins_medio": 5.12,
+  "formula_preco_com_tributos": "preço = tarifa / [(1 − PIS − COFINS) × (1 − ICMS)]",
+  "icms_energia_compensada": "isenta (só a parcela de energia)",
+  "tusd_geracao_demanda_a4": 8.51,
+  "a4_verde_scee_te": 1.89,
+  "tusd_fio_b_fora_ponta": 0.0,
+  "tusd_fio_b_demanda": 11.6,
+  "cobranca_scee_ponta_2026": 422.45,
+  "valor_credito_ponta_2026": 1143.31,
+  "valor_credito_fora_ponta_2026": 378.86,
+  "fator_posto_ponta_fp": 1.72
+ },
+ "custos": {
+  "capex_bateria": {
+   "valor": 1250.0,
+   "min": 653.0,
+   "max": 1500.0,
+   "unidade": "R$/kWh"
+  },
+  "capex_pcs_inversor": {
+   "valor": 940.0,
+   "min": 509.0,
+   "max": 1366.0,
+   "unidade": "R$/kW"
+  },
+  "instalacao_e_bos": {
+   "valor": 261.0,
+   "min": 157.0,
+   "max": 522.0,
+   "unidade": "R$/kWh"
+  },
+  "om_anual": {
+   "valor": 2.5,
+   "min": 0.95,
+   "max": 2.8,
+   "unidade": "% do capex por ano"
+  },
+  "vida_util": {
+   "valor": 15.0,
+   "min": 15.0,
+   "max": 20.0,
+   "unidade": "anos"
+  },
+  "substituicao_bateria_ano": {
+   "valor": 15.0,
+   "min": 10.0,
+   "max": 20.0,
+   "unidade": "ano"
+  },
+  "capex_fv": {
+   "valor": 2760.0,
+   "min": 2460.0,
+   "max": 3090.0,
+   "unidade": "R$/kWp"
+  },
+  "om_fv": {
+   "valor": 1.0,
+   "min": 0.5,
+   "max": 1.56,
+   "unidade": "% do capex por ano"
+  },
+  "ano_base_precos": {
+   "valor": 2025.0,
+   "min": 2022.0,
+   "max": 2025.0,
+   "unidade": "ano"
+  },
+  "cambio_referencia": {
+   "valor": 5.2238,
+   "min": 4.9,
+   "max": 5.57,
+   "unidade": "R$/US$"
+  }
+ },
+ "macro": {
+  "ipca_12_meses": 4.22,
+  "selic_atual": 13.75,
+  "reajuste_tarifario_medio": 4.92,
+  "tma_proposta": 16.0,
+  "horizonte_analise": 10.0,
+  "preco_acl_contrato": 233.0
+ },
+ "bateria_base": {
+  "eficiencia_ida_e_volta": 94.0,
+  "profundidade_descarga_max": 90.0,
+  "soc_min": 10.0,
+  "soc_max": 100.0,
+  "c_rate_max": 1.0,
+  "ciclos_de_vida": 3600.0,
+  "degradacao_por_calendario": 2.0,
+  "capacidade_fim_de_vida": 70.0,
+  "autodescarga": 2.0,
+  "temperatura_operacao": "-5 a 45 (carga); -20 a 50 (descarga)"
+ },
+ "bateria_otimista": {
+  "eficiencia_ida_e_volta": 95.0,
+  "profundidade_descarga_max": 90.0,
+  "soc_min": 10.0,
+  "soc_max": 100.0,
+  "c_rate_max": 1.0,
+  "ciclos_de_vida": 6000.0,
+  "degradacao_por_calendario": 2.0,
+  "capacidade_fim_de_vida": 70.0,
+  "autodescarga": 2.0,
+  "temperatura_operacao": "0 a 55 (carga); -20 a 55 (descarga)"
+ },
+ "derivados": {
+  "tarifa_ponta_rs_mwh": 1565.76,
+  "tarifa_fora_ponta_rs_mwh": 378.86,
+  "spread_sem_impostos_rs_mwh": 1186.9,
+  "fator_impostos": 1.3414329052150216,
+  "tarifa_ponta_com_impostos_rs_mwh": 2100.3619856694722,
+  "tarifa_fora_ponta_com_impostos_rs_mwh": 508.2152704697631,
+  "spread_com_impostos_rs_mwh": 1592.1467151997092,
+  "demanda_com_impostos_rs_kw": 26.171355980745073,
+  "selic_real_pct": 9.144118211475716,
+  "tma_real_pct": 11.303012857416995,
+  "valor_kwh_exportar_fora_ponta_rs": 0.37886000000000003,
+  "valor_kwh_exportar_ponta_rs": 0.6647151162790698,
+  "valor_kwh_bateria_ponta_rs": 1.409184,
+  "eficiencia_sistema": 0.9
+ }
+}

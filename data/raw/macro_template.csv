@@ -1,0 +1,7 @@
+parametro,valor,unidade,fonte,link,data_acesso,observacao
+ipca_12_meses,,%,,,,
+selic_atual,,% ao ano,,,,
+reajuste_tarifario_medio,,% ao ano,,,,média dos últimos 3 a 5 reajustes da distribuidora
+tma_proposta,,% ao ano,,,,"proposta para o grupo, com justificativa de 2 linhas"
+horizonte_analise,,anos,,,,proposta: 10 a 15
+preco_acl_contrato,,R$/MWh,,,,"obrigatório: preço de energia contratada no ACL; se não achar, declarar o PLD médio como referência e explicar a limitação"

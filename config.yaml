@@ -1,0 +1,38 @@
+# Configuração central do projeto BESS + MMGD FV.
+# Itens marcados com [DEFINIR] são premissas PROVISÓRIAS até o grupo decidir.
+
+projeto:
+  ano_referencia: 2025          # ano-calendário do "ano típico" (365 dias, 8760 h)
+  fuso: "America/Recife"        # UTC-3, sem horário de verão
+
+local:                          # [DEFINIR] localização/distribuidora
+  cidade: "Recife-PE"
+  latitude: -8.05
+  longitude: -34.90
+  distribuidora: "Neoenergia Pernambuco"   # [DEFINIR] a confirmar pelo grupo
+
+fv:
+  potencia_kwp: 300             # [DEFINIR] MMGD (minigeração: 75 kW a 5 MW)
+  perdas_pct: 14                # perdas do sistema (padrão PVGIS)
+  inclinacao_graus: 10          # ~ latitude
+  azimute_pvlib: 0              # hemisfério sul: painéis voltados ao norte (pvlib: 0 = norte)
+  anos_inicio: 2015
+  anos_fim: 2020                # PVGIS-SARAH2 vai até 2020
+  base_radiacao: null           # null = padrão do PVGIS; fallback automático: PVGIS-ERA5
+
+carga_sintetica:                # PLACEHOLDER até haver curva de carga real
+  demanda_pico_kw: 120          # calibrada p/ a FV (300 kWp) gerar excedente ao meio-dia; ajustar à curva real
+  semente: 42
+  ruido_pct: 5
+  variacao_sazonal_pct: 8
+
+tarifas:
+  grupo: "A4"
+  modalidade: "verde"
+  ponta_inicio: "17:30"         # Grupo A, Neoenergia PE: ponta 17:30 às 20:29 em dias úteis
+  ponta_fim: "20:30"            # (REH 3.451/2025, art. 14; conferido pelo Victor em 05/10/2026)
+
+escolhas:                       # decisões do grupo (docs/decisoes_do_grupo.md)
+  bateria_base: "ZTROON ZTS48100S"
+  bateria_otimista: "Dyness DL5.0C"
+  eficiencia_sistema_pct: 90    # premissa: bateria (>94%) mais perdas do inversor; usada na comparação de valor do kWh
