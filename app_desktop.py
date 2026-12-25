@@ -24,12 +24,12 @@ matplotlib.use("QtAgg")
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 
-from src import qlearning as ql
+from src import dqn, qlearning as ql
 from src.economia import avaliar, premissas
 from src.fatura import fatura_mensal
 from src.simulador import carregar_caso, custo_anual, regra_simples, simular
 
-VERSAO = "2.1"
+VERSAO = "3.0"
 API_RELEASE = "https://api.github.com/repos/thlc-ship-it/bess-gt06-ia/releases/latest"
 
 
@@ -39,9 +39,14 @@ def versao(texto):
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
-assert versao("BESS GT-06 2.10 – 4ª Avaliação (08/12/2026)") == (2, 10) > versao(VERSAO) and versao("sem versão") is None
+assert versao("BESS GT-06 2.10 – 4ª Avaliação (08/12/2026)") == (2, 10) > versao("2.9") and versao(VERSAO) and versao("sem versão") is None
 RAIZ = Path(__file__).resolve().parent
 RESULTADOS = RAIZ / "docs" / "resultados" / "resultados.csv"
+CASOS = RAIZ / "docs" / "resultados" / "v3"
+TABELAS_Q = RAIZ / "data" / "processed" / "qlearning_tabelas.npz"   # já treinadas (python -m src.pretreino)
+TARIFAS = {"A4 Verde (caso do estudo)": "verde", "B3 Branca": "branca", "Mercado livre, contrato": "acl_contrato", "Mercado livre, PLD horário": "acl_pld"}
+PERFIS = {"Comercial": "comercial", "Industrial diurno": "industrial_diurno", "Noturno": "noturno"}
+OPERACOES = {"Regra simples (E1)": "E1", "Teto ótimo (E3)": "E3"}
 CACHE = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "BESS_GT06" / "qlearning"
 GITHUB = "https://github.com/thlc-ship-it/bess-gt06-ia"
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
@@ -171,6 +176,10 @@ class Janela(QMainWindow):
         self.custo_sem = custo_anual(self.caso, self.sem)
         self.f_sem = fatura_mensal(self.caso, self.sem); self.f_sem.index = MESES
         self.q_mem, self.com, self.thread = {}, None, None
+        if TABELAS_Q.exists():
+            with np.load(TABELAS_Q) as z:
+                self.q_mem = {int(k): z[k] for k in z.files}
+        self.w_dqn = dqn.carregar_pesos() if dqn.ARQUIVO.exists() else None
 
         centro = QWidget(objectName="centro"); self.setCentralWidget(centro)
         raiz = QHBoxLayout(centro); raiz.setContentsMargins(0, 0, 0, 0); raiz.setSpacing(0)
@@ -193,7 +202,7 @@ class Janela(QMainWindow):
         direita.addLayout(cards)
 
         self.abas = QTabWidget(); direita.addWidget(self.abas, 1)
-        self._aba_fatura(); self._aba_dia(); self._aba_tamanhos(); self._aba_sobre()
+        self._aba_fatura(); self._aba_dia(); self._aba_tamanhos(); self._aba_casos(); self._aba_sobre()
         self.calcular()
 
     # ---------- barra lateral ----------
@@ -217,8 +226,10 @@ class Janela(QMainWindow):
         lay.addWidget(QLabel("ESTRATÉGIA DE OPERAÇÃO", objectName="secao"))
         self.r_e1 = QRadioButton("Regra simples (E1)\ncarrega com sol, descarrega na ponta")
         self.r_e2 = QRadioButton("Q-learning (E2)\naprende sozinho a operar a bateria")
+        self.r_e4 = QRadioButton("DQN (E4)\nrede neural já treinada")
+        self.r_e4.setVisible(dqn.ARQUIVO.exists())
         self.r_e1.setChecked(True); grupo = QButtonGroup(self)
-        for r in (self.r_e1, self.r_e2):
+        for r in (self.r_e1, self.r_e2, self.r_e4):
             grupo.addButton(r); lay.addWidget(r)
 
         lay.addWidget(QLabel("PREMISSAS (EDITÁVEIS)", objectName="secao"))
@@ -307,6 +318,42 @@ class Janela(QMainWindow):
         n.setStyleSheet("color: #64748B;"); lay.addWidget(n)
         self.abas.addTab(w, "Todos os tamanhos")
 
+    def _aba_casos(self):
+        if not (CASOS / "mapa_viabilidade.csv").exists():
+            return
+        self.mapa, self.varr = pd.read_csv(CASOS / "mapa_viabilidade.csv"), pd.read_csv(CASOS / "varredura.csv")
+        w = QWidget(); lay = QVBoxLayout(w); sel = QHBoxLayout()
+        self.cb_casos = []
+        for rotulo, opcoes in (("Tarifa:", TARIFAS), ("Perfil de carga:", PERFIS), ("Operação:", OPERACOES)):
+            cb = QComboBox(); cb.addItems(list(opcoes)); cb.currentIndexChanged.connect(self._mostrar_caso)
+            sel.addWidget(QLabel(rotulo)); sel.addWidget(cb); self.cb_casos.append(cb)
+        sel.addStretch(); lay.addLayout(sel)
+        self.l_caso = QLabel(); self.l_caso.setWordWrap(True); lay.addWidget(self.l_caso)
+        self.g_caso = Grafico(); lay.addWidget(self.g_caso, 1)
+        n = QLabel("Melhor VPL entre os tamanhos, em mil R$. Número positivo: a bateria se paga; negativo (em vermelho): não. Resultado já calculado, com as premissas "
+                   "do estudo (não muda com a barra lateral). Curvas de carga sintéticas; na B3 Branca, carga e solar em 1/6.")
+        n.setWordWrap(True); n.setStyleSheet("color: #64748B;"); lay.addWidget(n)
+        self.abas.addTab(w, "Vários casos"); self._mostrar_caso()
+
+    def _mostrar_caso(self):
+        mod, perfil, est = (d[cb.currentText()] for d, cb in zip((TARIFAS, PERFIS, OPERACOES), self.cb_casos))
+        def filtrar(df):
+            return df[(df.modalidade == mod) & (df.perfil == perfil) & (df.estrategia == est)]
+        z = filtrar(self.mapa).pivot(index="fator_tarifa", columns="fator_bateria", values="vpl_rs") / 1000
+        m = filtrar(self.varr).sort_values("vpl_rs").iloc[-1]
+        self.l_caso.setText(f"Melhor tamanho: <b>{m.energia_kwh:g} kWh / {m.potencia_kw:.1f} kW</b> · VPL de <b>".replace(".", ",") + reais(m.vpl_rs)
+                            + f"</b> · TIR de {m.tir_pct:.1f}% · cada kWh descarregado custa R$ {m.lcos_rs_kwh:.2f} (LCOS)".replace(".", ","))
+        g = self.g_caso; g.limpar(); g.ax.grid(False)
+        lim = max(np.abs(z.values).max(), 0.1)
+        g.ax.imshow(z.values, cmap="RdYlGn", vmin=-lim, vmax=lim, aspect="auto", origin="lower")
+        for (i, j), v in np.ndenumerate(z.values):
+            g.ax.text(j, i, f"{v:.1f}".replace(".", ",") if lim < 100 else f"{v:.0f}", ha="center", va="center", fontsize=8,
+                      color="white" if abs(v) > 0.75 * lim else "#B91C1C" if v < 0 else TEXTO)
+        g.ax.set_xticks(range(z.shape[1]), [f"{b - 1:+.0%}" if b != 1 else "atual" for b in z.columns])
+        g.ax.set_yticks(range(z.shape[0]), [f"{t - 1:+.0%}" if t != 1 else "atual" for t in z.index])
+        g.ax.set_xlabel("Preço da bateria"); g.ax.set_ylabel("Nível da tarifa")
+        g.fig.tight_layout(); g.draw()
+
     def _aba_sobre(self):
         w = QWidget(); lay = QVBoxLayout(w); lay.setContentsMargins(24, 20, 24, 20)
         t = QLabel(
@@ -315,7 +362,9 @@ class Janela(QMainWindow):
             "e uma bateria de lítio-ferro-fosfato (eficiência de 94%, estado de carga entre 10% e 100%).</p>"
             "<p><b>E1, regra simples:</b> a sobra solar carrega a bateria e ela descarrega na ponta.<br>"
             "<b>E2, Q-learning tabular:</b> o agente aprende, em 600 anos simulados, quando manter, carregar pela rede ou descarregar; "
-            "a recompensa é a economia da hora (inclusive a demanda evitada) menos o desgaste da bateria.</p>"
+            "a recompensa é a economia da hora (inclusive a demanda evitada) menos o desgaste da bateria.<br>"
+            "<b>E4, DQN:</b> uma rede neural no lugar da tabela, já treinada, que serve para qualquer tamanho de bateria.<br>"
+            "<b>E3, teto ótimo:</b> o máximo possível, conhecendo o ano inteiro de antemão. Serve de régua e aparece em Vários casos.</p>"
             "<p><b>Economia:</b> investimento, O&amp;M de 2,5% ao ano, 10 anos, degradação de 2% ao ano, reajuste da tarifa e TMA editáveis na lateral.</p>"
             "<p><b>Limitação principal:</b> a curva de carga é sintética (pico de 146 kW), por falta de medição real.</p>"
             "<h3>Grupo GT-06-IA</h3><p>Tarcízio Henrique de Lima Castro, Julya Roberta Oliveira de Melo, "
@@ -331,6 +380,8 @@ class Janela(QMainWindow):
         e = self.e_nom
         if self.r_e1.isChecked():
             self._mostrar(regra_simples(self.caso)); return
+        if self.r_e4.isChecked():
+            self._mostrar(dqn.politica(self.caso, self.w_dqn, e)); return
         q = self.q_mem.get(e)
         if q is None and (CACHE / f"q_{e}kwh.npy").exists():
             q = self.q_mem[e] = np.load(CACHE / f"q_{e}kwh.npy")
@@ -384,7 +435,7 @@ class Janela(QMainWindow):
         self.com = simular(self.caso, politica, e, e / 3)
         eco = self.custo_sem - custo_anual(self.caso, self.com)
         pr = self._premissas(); a = avaliar(eco, e, e / 3, pr)
-        nome = "Q-learning" if self.r_e2.isChecked() else "regra simples"
+        nome = "Q-learning" if self.r_e2.isChecked() else "DQN" if self.r_e4.isChecked() else "regra simples"
         self.c_eco.mostrar(reais(eco), f"{eco / self.custo_sem:.1%} da conta de {reais(self.custo_sem)}".replace(".", ",", 1))
         self.c_inv.mostrar(reais(a["capex_rs"]), f"O&M de {reais(a['om_rs_ano'])} por ano")
         tir = "TIR negativa" if a["tir"] is None or a["tir"] < 0 else f"TIR de {a['tir']:.1%}"

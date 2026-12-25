@@ -40,7 +40,11 @@ if (-not $SemExecutavel) {
             "--distpath `"$obra\dist`" --workpath `"$obra\pyi`" --specpath `"$obra`" --log-level ERROR " +
             "--add-data `"$proj\data\processed\serie_horaria.csv;data\processed`" " +
             "--add-data `"$proj\data\processed\parametros_consolidados.json;data\processed`" " +
+            "--add-data `"$proj\data\processed\qlearning_tabelas.npz;data\processed`" " +
+            "--add-data `"$proj\data\processed\dqn_pesos.npz;data\processed`" " +
             "--add-data `"$proj\docs\resultados\resultados.csv;docs\resultados`" " +
+            "--add-data `"$proj\docs\resultados\v3\mapa_viabilidade.csv;docs\resultados\v3`" " +
+            "--add-data `"$proj\docs\resultados\v3\varredura.csv;docs\resultados\v3`" " +
             "--exclude-module streamlit --exclude-module pvlib --exclude-module tkinter --exclude-module IPython " +
             "--exclude-module pytest --exclude-module scipy --exclude-module pymupdf --exclude-module fitz app_desktop.py")
         $codigo = $LASTEXITCODE

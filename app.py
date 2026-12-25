@@ -105,3 +105,25 @@ if arq.exists():
     st.caption("Gerado por python -m src.estudo. Para 50 kWh com a regra simples, o VPL da tela é igual ao da tabela.")
 else:
     st.warning("Rode python -m src.estudo para gerar docs/resultados/resultados.csv.")
+
+# ---------- v3: vários casos ----------
+st.subheader("Vários casos: mapa de viabilidade (v3)")
+v3 = RAIZ / "docs" / "resultados" / "v3"
+if (v3 / "mapa_viabilidade.csv").exists():
+    mp, vr = pd.read_csv(v3 / "mapa_viabilidade.csv"), pd.read_csv(v3 / "varredura.csv")
+    c1, c2, c3 = st.columns(3)
+    mod = c1.selectbox("Tarifa", ["verde", "branca"], format_func=lambda m: {"verde": "A4 Verde", "branca": "B3 Branca"}[m])
+    perfil = c2.selectbox("Perfil de carga", ["comercial", "industrial_diurno", "noturno"], format_func=lambda p: p.replace("_", " "))
+    est = c3.selectbox("Estratégia", ["E1", "E3"], format_func=lambda s: {"E1": "Regra simples", "E3": "Teto ótimo (LP)"}[s])
+    d = mp[(mp.modalidade == mod) & (mp.perfil == perfil) & (mp.estrategia == est)]
+    z = d.pivot(index="fator_tarifa", columns="fator_bateria", values="vpl_rs").sort_index(ascending=False)
+    z.index = [f"tarifa ×{t:g}" for t in z.index]
+    z.columns = [f"bateria ×{b:g}" for b in z.columns]
+    lim = max(abs(z.values).max(), 1)
+    st.dataframe(z.style.background_gradient(cmap="RdYlGn", vmin=-lim, vmax=lim).format(reais), width="stretch")
+    st.caption("Melhor VPL entre os tamanhos (duração 3 h). Verde = viável. Curvas de carga sintéticas.")
+    melhor = vr[(vr.modalidade == mod) & (vr.perfil == perfil) & (vr.estrategia == est)].sort_values("vpl_rs").iloc[-1]
+    st.write(f"Melhor tamanho na varredura kWh × kW: **{melhor.energia_kwh:g} kWh / {melhor.potencia_kw:g} kW**, "
+             f"VPL {reais(melhor.vpl_rs)}, LCOS R$ {melhor.lcos_rs_kwh:.2f}/kWh.")
+else:
+    st.info("Rode python -m src.casos para gerar os casos da v3.")

@@ -14,9 +14,9 @@
 [Setup]
 AppId={{7C2F4E1A-6B3D-4F8E-9A51-0D2C6B8E4F17}
 AppName=BESS GT-06
-AppVersion=2.1
-AppVerName=BESS GT-06 2.1
-VersionInfoVersion=2.1
+AppVersion=3.0
+AppVerName=BESS GT-06 3.0
+VersionInfoVersion=3.0
 AppPublisher=GT-06-IA (POLI/UPE)
 AppPublisherURL=https://github.com/thlc-ship-it/bess-gt06-ia
 AppSupportURL=https://github.com/thlc-ship-it/bess-gt06-ia

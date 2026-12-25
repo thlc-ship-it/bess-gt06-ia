@@ -6,7 +6,7 @@ from src import qlearning as ql
 from src.dados import carregar_config, fv_multiano
 from src.economia import avaliar
 from src.fora_da_amostra import fv_por_ano
-from src.simulador import carregar_caso, custo_demanda, regra_simples, simular
+from src.simulador import carregar_caso, custo_anual, custo_demanda, regra_simples, simular
 
 
 @pytest.fixture(scope="module")
@@ -104,3 +104,61 @@ def test_tir_e_payback_descontado_a_mao():
     assert a["tir"] == pytest.approx(0.2141, abs=0.0005)
     ruim = avaliar(1_000, 100, 0, pr)        # não se paga: TIR negativa e sem payback descontado
     assert ruim["tir"] < 0 and ruim["payback_desc_anos"] is None
+
+
+# ---------- v3: vários casos ----------
+def test_teto_otimo_nunca_perde_para_a_regra_e_zero_sem_bateria(caso):
+    from src import otimizacao
+    base = custo_anual(caso, simular(caso, None, 0, 0))
+    assert abs(custo_anual(caso, otimizacao.resolver(caso, 0, 0)) - base) < 1e-6
+    for e in (25, 100):
+        teto = base - custo_anual(caso, otimizacao.resolver(caso, e, e / 3))
+        regra = base - custo_anual(caso, simular(caso, regra_simples(caso), e, e / 3))
+        assert teto >= regra - 1
+
+
+def test_teto_respeita_limites_da_bateria(caso):
+    from src import otimizacao
+    r = otimizacao.resolver(caso, 50, 50 / 3)
+    assert r.soc.min() >= caso["soc_min"] - 1e-6 and r.soc.max() <= caso["soc_max"] + 1e-6
+    assert r.descarga_kwh.max() <= 50 / 3 + 1e-6
+
+
+def test_lcos_e_degradacao_por_ciclo_a_mao():
+    pr = {"bateria_rs_kwh": 1000, "instalacao_rs_kwh": 0, "pcs_rs_kw": 0, "om_pct": 0, "tma": 0.0, "reajuste": 0.0,
+          "anos": 2, "degradacao": 0.0, "degradacao_ciclo": 0.001, "usar_ciclos": False}
+    a = avaliar(500, 10, 0, pr, ciclos_ano=100, descarga_kwh_ano=1000)
+    assert abs(a["lcos_rs_kwh"] - 10_000 / 2000) < 1e-9                 # 10 mil / (1000 + 1000) kWh
+    b = avaliar(500, 10, 0, {**pr, "usar_ciclos": True}, ciclos_ano=100, descarga_kwh_ano=1000)
+    assert abs(b["degradacao_ano"] - 0.1) < 1e-12                         # 100 ciclos x 0,1%
+    assert abs(b["lcos_rs_kwh"] - 10_000 / 1900) < 1e-9                  # 2º ano descarrega 90%
+    assert b["vpl_rs"] < a["vpl_rs"]
+
+
+def test_perfil_comercial_reproduz_a_carga_entregue_e_perfis_tem_a_mesma_energia(caso):
+    com = carregar_caso(perfil="comercial")
+    assert np.allclose(com["liquido"], caso["liquido"], atol=1e-6)
+    for p in ("industrial_diurno", "noturno"):
+        assert abs(carregar_caso(perfil=p)["liquido"].sum() - caso["liquido"].sum()) < 1e-3
+
+
+def test_tarifa_branca_da_reh_sem_demanda_e_com_tres_postos(caso):
+    from src.simulador import BRANCA, CREDITO_BRANCA_FORA
+    br = carregar_caso(tarifa="branca", escala=1 / 6)
+    f = caso["preco"].max() / (BRANCA["ponta"] * 0 + 1565.76 / 1000)    # fator de impostos do caso base
+    assert br["tarifa_demanda"] == 0
+    assert np.allclose(br["credito"], f * CREDITO_BRANCA_FORA / 1000)
+    niveis = np.unique(br["preco"] / f * 1000)
+    # intermediário 16:30-17:30 e 20:30-21:30: a hora 17 é meia intermediário + meia ponta
+    esperados = [BRANCA["fora"], BRANCA["ponta"], (BRANCA["intermediario"] + BRANCA["ponta"]) / 2]
+    assert all(np.isclose(niveis, v, atol=0.01).any() for v in esperados)
+    assert abs(br["liquido"].sum() - caso["liquido"].sum() / 6) < 1e-3
+
+
+def test_mercado_livre_troca_so_a_energia(caso):
+    fixo, spot = carregar_caso(tarifa="acl_contrato"), carregar_caso(tarifa="acl_pld")
+    f = caso["preco"].max() / 1.56576
+    assert abs(fixo["preco"].max() - f * (1128.06 + 233) / 1000) < 1e-6      # TUSD de ponta + contrato
+    assert abs(fixo["preco"].min() - f * (123.59 + 233) / 1000) < 1e-6
+    assert np.allclose(spot["preco"] - fixo["preco"], f * (spot["credito"] - 0.233))   # a diferença é só PLD - contrato
+    assert fixo["tarifa_demanda"] == caso["tarifa_demanda"] and np.allclose(fixo["liquido"], caso["liquido"])

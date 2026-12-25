@@ -1,0 +1,13 @@
+﻿cenario,vpl_E1_rs,vpl_E3_rs
+Base,-818,8173
+Bateria -50%,34207,43199
+Bateria +20%,-14829,-5837
+TMA 12%,15358,25949
+TMA 20%,-13412,-5667
+Reajuste 0%,-15883,-8227
+Reajuste 8%,10448,20439
+Degradação por ciclo,-8115,200
+FV -20%,-9695,8154
+FV +20%,225,8176
+Perfil industrial diurno,-13935,7385
+Perfil noturno,-26066,2000
