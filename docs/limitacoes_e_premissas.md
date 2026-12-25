@@ -4,7 +4,7 @@ Para declarar no artigo e na apresentação. Cada item é uma pergunta que o pro
 
 ## O caso
 - Um único consumidor: empresa do Grupo A4, Tarifa Verde, Neoenergia PE, Recife, usina FV de 300 kWp, regime GD II da Lei 14.300.
-- A **curva de carga é sintética** (perfil comercial calibrado, demanda máxima de 146 kW), por falta de medição real. Os resultados valem para esse perfil.
+- A **curva de carga é sintética** (perfil comercial calibrado, demanda máxima de 146 kW), por falta de medição real. Os resultados valem para esse perfil. Na v3, com o formato do dia medido em 10 consumidores-tipo A4 de Pernambuco (ANEEL), o VPL positivo de 25 kWh com a regra simples não se repete em nenhum (`docs/resultados/v3/curvas_medidas.md`).
 - A geração FV é o ano típico do PVGIS (média de 2015 a 2020), que suaviza dias extremos.
 
 ## Modelo da bateria

@@ -29,7 +29,7 @@ assert abs(CREDITO_BRANCA_FORA - 567.50) < 0.01
 def carregar_caso(serie=None, perfil=None, tarifa="verde", fator_fv=1.0, escala=1.0):
     """Série horária do ano típico e parâmetros da base consolidada, já em arrays.
     serie (opcional): geração FV (kW) de 8.760 horas para usar no lugar da do ano típico; a carga e a ponta não mudam.
-    perfil (opcional): "comercial", "industrial_diurno" ou "noturno"; curva sintética com a MESMA energia anual da carga base.
+    perfil (opcional): "comercial", "industrial_diurno", "noturno" ou curvas medidas (src.curvas_medidas); MESMA energia anual da carga base.
     tarifa: "verde" (A4 Verde, o caso entregue), "branca" (B3 Branca: sem demanda, posto intermediário, crédito da Branca),
     "acl_contrato" ou "acl_pld" (mercado livre: mesma TUSD e demanda do A4 Verde, energia a preço fixo ou ao PLD horário do NE).
     fator_fv multiplica só a geração; escala multiplica carga e geração (o Grupo B tem até 75 kW: use escala ~1/6)."""
@@ -58,7 +58,7 @@ def carregar_caso(serie=None, perfil=None, tarifa="verde", fator_fv=1.0, escala=
     elif tarifa == "branca":
         from src.dados import fracao_ponta
         idx = pd.DatetimeIndex(pd.to_datetime(s.datetime_local, utc=True)).tz_convert("America/Recife")
-        # A CONFIRMAR: horário da Branca na Neoenergia PE (REH não traz); usado ponta 17:30-20:29 e intermediário 1 h antes e 1 h depois.
+        # REH 3.451/2025 e página da Neoenergia PE sobre a Branca: ponta 17:30-20:29, intermediário 1 h antes e 1 h depois.
         inter = (fracao_ponta(idx, "16:30", "17:30") + fracao_ponta(idx, "20:30", "21:30")).to_numpy()
         fora = 1 - s.ponta_frac.to_numpy() - inter
         preco = f * (BRANCA["ponta"] * s.ponta_frac.to_numpy() + BRANCA["intermediario"] * inter + BRANCA["fora"] * fora) / 1000

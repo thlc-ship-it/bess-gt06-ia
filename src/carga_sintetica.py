@@ -35,13 +35,14 @@ PERFIS = {"comercial": (_PERFIL_DIA_UTIL, _PERFIL_FIM_SEMANA),
 
 
 def gerar_carga(ano, fuso, demanda_pico_kw=250, semente=42, ruido_pct=5, variacao_sazonal_pct=8, perfil="comercial"):
-    """Série horária (kW) de 1º/jan a 31/dez do `ano`, sem 29/02 (8760 pontos). perfil: chave de PERFIS."""
+    """Série horária (kW) de 1º/jan a 31/dez do `ano`, sem 29/02 (8760 pontos).
+    perfil: chave de PERFIS ou três curvas de 24 h (dia útil, sábado, domingo), como as medidas de src.curvas_medidas."""
     idx = pd.date_range(f"{ano}-01-01", f"{ano}-12-31 23:00", freq="h", tz=fuso)
     idx = idx[~((idx.month == 2) & (idx.day == 29))]
 
-    fim_semana = idx.dayofweek >= 5
-    util, fds = PERFIS[perfil]
-    base = np.where(fim_semana, fds[idx.hour], util[idx.hour])
+    util, sab, *dom = PERFIS[perfil] if isinstance(perfil, str) else perfil
+    dom = dom[0] if dom else sab
+    base = np.select([idx.dayofweek == 5, idx.dayofweek == 6], [sab[idx.hour], dom[idx.hour]], util[idx.hour])
 
     # Sazonalidade suave: mais carga (ar-condicionado) no verão do hemisfério sul.
     dia_do_ano = idx.dayofyear.to_numpy()

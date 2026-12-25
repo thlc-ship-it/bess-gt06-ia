@@ -79,9 +79,9 @@ O código foi desenvolvido em conjunto pelo grupo no GitHub.
 | `src/fatura.py` | Fatura mensal com e sem bateria: energia na ponta e fora, crédito, demanda (Victor) |
 | `app_desktop.py` | Programa de janela (PySide6), 100% local, com os mesmos módulos do estudo; é o que o instalador leva |
 | `app.py` | A mesma tela no navegador, em Streamlit (Victor) |
-| `tests/` (5 arquivos) | 39 testes automáticos (27 na entrega; balanço e limites da bateria, VPL, TIR, demanda, fatura, anos reais, teto, DQN, PLD) |
+| `tests/` (6 arquivos) | 40 testes automáticos (27 na entrega; balanço e limites da bateria, VPL, TIR, demanda, fatura, anos reais, teto, DQN, PLD) |
 
-Premissas e limitações: `docs/limitacoes_e_premissas.md`. Fontes de cada número: `docs/fontes.md`.
+Premissas e limitações: `docs/limitacoes_e_premissas.md`. Expectativas futuras: `docs/trabalhos_futuros.md`. Fontes de cada número: `docs/fontes.md`.
 
 ## v3: vários casos (ramo `v3-casos`, depois da entrega)
 
@@ -90,8 +90,9 @@ Premissas e limitações: `docs/limitacoes_e_premissas.md`. Fontes de cada núme
 - **Teto ótimo (E3)**: programação linear com previsão perfeita (`src/otimizacao.py`, SciPy/HiGHS). É o máximo que qualquer controle consegue.
 - **Varredura kWh × kW**: durações de 1 a 4 h, com refino em volta do melhor VPL. Calcula também LCOS e degradação por ciclo (opcional, desligada no caso entregue).
 - **Perfis de carga sintéticos**: comercial, industrial diurno e noturno, todos com a mesma energia anual.
-- **Tarifa Branca B3**: valores da REH 3.583/2026, com carga e FV em 1/6. O horário do posto intermediário ainda está *a confirmar*.
-- **Mercado livre**: mesma TUSD e demanda do A4 Verde, com energia em contrato (R$ 233/MWh, estimativa) ou ao PLD horário do Nordeste de 2025 (CCEE). A sobra solar é liquidada ao PLD, porque no mercado livre não há crédito da GD. Sem encargos, perdas nem taxa da comercializadora.
+- **Curvas medidas** (`python -m src.curvas_medidas`, ~5 min): o formato do dia de consumidores-tipo A4 da Neoenergia PE, medidos na revisão tarifária de 2025 (ANEEL, dados abertos), no lugar da curva sintética. Com a regra simples, **nenhum dos 10 tipos** tem VPL positivo, nem com 25 kWh; com Q-learning treinado em cada curva, 3 de 10. A economia na ponta quase não muda; o que cai é o corte de demanda. Resultado em `docs/resultados/v3/curvas_medidas.md`.
+- **Tarifa Branca B3**: valores da REH 3.583/2026, com carga e FV em 1/6. Ponta das 17:30 às 20:29 e intermediário 1 h antes e 1 h depois (REH 3.451/2025).
+- **Mercado livre**: mesma TUSD e demanda do A4 Verde, com energia em contrato (R$ 233/MWh, estimativa) ou ao PLD horário do Nordeste de 2025 (CCEE). A sobra solar é liquidada ao PLD, porque no mercado livre não há crédito da GD. Sem encargos, perdas nem taxa da comercializadora. O preço do contrato pesa: com a regra simples, 100 kWh e 3 h, o VPL vai de −R$ 14,9 mil (R$ 135/MWh) a +R$ 15,0 mil (R$ 320/MWh) e zera perto de R$ 227/MWh.
 - **DQN (E4)**: `python -m src.dqn`, rede neural em numpy, sem PyTorch. Uma só rede serve para 25 a 400 kWh. No ano típico captura de 80% a 94% do teto e fica igual ou acima do Q-learning (diferença de −R$ 125 a +R$ 2.051 por ano); com o sol real de 2015 a 2020 os dois empatam. PPO não foi feito.
 - **App 3.0**: aba "Vários casos", DQN na barra lateral e Q-learning já treinado para os 16 tamanhos (`python -m src.pretreino`), sem a espera de 1 a 2 min.
 - **Mapa de viabilidade**: custo da bateria × nível de tarifa, também no app. **Sensibilidade ampla**: bateria −50%/+20%, TMA de 12 a 20%, reajuste, FV ±20%.
